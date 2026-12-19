@@ -17,7 +17,7 @@ Plugin controlador independente para o **Redragon Ucal K673RGB-M** (teclado game
 
 ## Compatibilidade de Hardware
 
-> **Aviso de Compatibilidade:** Os testes e a verificação em hardware físico foram realizados exclusivamente na edição **ABNT2 brasileira** (82 teclas físicas). O layout **US ANSI (81 teclas)** está implementado via opção `Keyboard Layout`, mas ainda não foi verificado em hardware ANSI físico. Relatos e pull requests de usuários com teclado ANSI são bem-vindos.
+> **Aviso de Compatibilidade:** Este plugin suporta **apenas** o **Redragon Ucal K673RGB-M** cabeado (UltraMag 8K Hall Effect, USB `0x2E3C:0xC365`); variantes mecânicas/sem fio (como **Ucal Pro / `K673-RGB-PRO`** ou **Ucal Max**) usam outro hardware e não são suportadas. Os testes e a verificação em hardware físico foram realizados exclusivamente na edição **ABNT2 brasileira** (82 teclas físicas). O layout **US ANSI (81 teclas)** está implementado via opção `Keyboard Layout`, mas ainda não foi verificado em hardware ANSI físico. Relatos e pull requests de usuários com teclado ANSI são bem-vindos.
 
 Mapeamento individual verificado para as teclas exclusivas do padrão ABNT2:
 - `Ç` — LED 77
@@ -44,7 +44,7 @@ Mapeamento individual verificado para as teclas exclusivas do padrão ABNT2:
 
 ### Opção 2: Instalação Manual
 
-1. Baixe [`Redragon_Ucal_K673_Controller.js`](Redragon_Ucal_K673_Controller.js) na página de [Releases](https://github.com/thursc/signalrgb-redragon-ucal-k673/releases) ou diretamente neste repositório.
+1. Baixe [`Redragon_Ucal_K673_Controller.js`](https://github.com/thursc/signalrgb-redragon-ucal-k673/releases/latest/download/Redragon_Ucal_K673_Controller.js) diretamente (ou escolha uma versão na página de [Releases](https://github.com/thursc/signalrgb-redragon-ucal-k673/releases)).
 2. Copie `Redragon_Ucal_K673_Controller.js` para a pasta de plugins de usuário do SignalRGB:
    ```text
    %USERPROFILE%\Documents\WhirlwindFX\Plugins\
@@ -83,7 +83,7 @@ Os comandos de iluminação trafegam exclusivamente pela HID Interface 2 (`MI_02
 
 ## Solução de Problemas e Conflitos
 
-- **Conflito com o software oficial da Redragon:** O plugin declara `Redragon K673RGB-M PT.exe` via `ConflictingProcesses()` do SignalRGB, exibindo aviso quando o utilitário oficial está aberto. Feche o `Redragon K673RGB-M PT.exe` na bandeja do sistema do Windows para evitar acessos simultâneos à HID Interface 2 (`MI_02`), piscadas ou perda de quadros.
+- **Conflito com o software oficial da Redragon:** O plugin declara `Redragon K673RGB-M PT.exe` via `ConflictingProcesses()` do SignalRGB, exibindo aviso quando o utilitário oficial está aberto. Feche o `Redragon K673RGB-M PT.exe` (ou qualquer outro utilitário oficial da Redragon, caso a edição internacional use outro nome de `.exe`) na bandeja do sistema do Windows para evitar acessos simultâneos à HID Interface 2 (`MI_02`), piscadas ou perda de quadros.
 - **Teclado não detectado:** Confirme que o addon está ativado em **Settings → Addons** (ou, na instalação manual, que `Redragon_Ucal_K673_Controller.js` está diretamente dentro da pasta `WhirlwindFX\Plugins\` ativa, verificando redirecionamento do OneDrive se aplicável), reinicie o SignalRGB e consulte o console de dispositivo do SignalRGB para mensagens da Interface 2 (`MI_02`).
 
 ## Desenvolvimento e Testes

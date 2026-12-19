@@ -17,7 +17,7 @@ Standalone SignalRGB device controller plugin for the **Redragon Ucal K673RGB-M*
 
 ## Hardware Compatibility
 
-> **Compatibility Notice:** Physical testing and verification were performed exclusively on the **Brazilian ABNT2** edition (82 physical keys). **US ANSI (81 keys)** is implemented via the `Keyboard Layout` setting, but has not been verified on physical ANSI hardware yet. Feedback and pull requests from ANSI owners are welcome.
+> **Compatibility Notice:** This plugin supports **only** the wired **Redragon Ucal K673RGB-M** (UltraMag 8K Hall Effect, USB `0x2E3C:0xC365`); wireless/mechanical variants (such as **Ucal Pro / `K673-RGB-PRO`** or **Ucal Max**) use different hardware and are not supported. Physical testing and verification were performed exclusively on the **Brazilian ABNT2** edition (82 physical keys). **US ANSI (81 keys)** is implemented via the `Keyboard Layout` setting, but has not been verified on physical ANSI hardware yet. Feedback and pull requests from ANSI owners are welcome.
 
 Verified ABNT2-specific LED mappings:
 - `Ç` — LED 77
@@ -44,7 +44,7 @@ Verified ABNT2-specific LED mappings:
 
 ### Option 2: Manual Installation
 
-1. Download [`Redragon_Ucal_K673_Controller.js`](Redragon_Ucal_K673_Controller.js) from [Releases](https://github.com/thursc/signalrgb-redragon-ucal-k673/releases) or directly from this repository.
+1. Download [`Redragon_Ucal_K673_Controller.js`](https://github.com/thursc/signalrgb-redragon-ucal-k673/releases/latest/download/Redragon_Ucal_K673_Controller.js) directly (or choose a version from [Releases](https://github.com/thursc/signalrgb-redragon-ucal-k673/releases)).
 2. Copy `Redragon_Ucal_K673_Controller.js` into SignalRGB's user plugins folder:
    ```text
    %USERPROFILE%\Documents\WhirlwindFX\Plugins\
@@ -83,7 +83,7 @@ Lighting commands run exclusively over vendor HID Interface 2 (`MI_02`). Keyboar
 
 ## Troubleshooting & Conflicts
 
-- **Official Redragon software conflict:** This plugin declares `Redragon K673RGB-M PT.exe` via SignalRGB's `ConflictingProcesses()`, so SignalRGB warns if the official Redragon software is running. Close `Redragon K673RGB-M PT.exe` from the Windows system tray to avoid concurrent HID Interface 2 (`MI_02`) writes, flickering, or dropped frames.
+- **Official Redragon software conflict:** This plugin declares `Redragon K673RGB-M PT.exe` via SignalRGB's `ConflictingProcesses()`, so SignalRGB warns if the official Redragon software is running. Close `Redragon K673RGB-M PT.exe` (or any other official Redragon utility if your regional software uses a different `.exe` name) from the Windows system tray to avoid concurrent HID Interface 2 (`MI_02`) writes, flickering, or dropped frames.
 - **Keyboard not detected:** Verify that the addon is enabled under **Settings → Addons** (or, for manual installations, that `Redragon_Ucal_K673_Controller.js` is placed directly inside your active `WhirlwindFX\Plugins\` folder, checking OneDrive redirection if applicable), restart SignalRGB, and check the SignalRGB device console logs for Interface 2 (`MI_02`) messages.
 
 ## Development & Testing
