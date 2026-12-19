@@ -34,7 +34,6 @@ shutdownColor:readonly
 LightingMode:readonly
 forcedColor:readonly
 forcedLayout:readonly
-winKeyLock:readonly
 */
 export function ControllableParameters() {
     return [
@@ -80,14 +79,6 @@ export function ControllableParameters() {
             type: "combobox",
             values: ["ABNT2 (Brazil - 82 keys)", "ANSI (US - 81 keys)"],
             default: "ABNT2 (Brazil - 82 keys)"
-        },
-        {
-            property: "winKeyLock",
-            group: "lighting",
-            label: "Win Key Lock",
-            description: "Highlights the Left Win key in red when Windows Key lock is active.",
-            type: "boolean",
-            default: false
         }
     ];
 }
@@ -126,8 +117,6 @@ const RGB_DATA_PER_PACKET = 54; // 18 LEDs per HID packet (18 * 3 bytes = 54 byt
 const PACKET_HEADER_SIZE = 6;
 const HID_PACKET_SIZE = 64;
 const TOTAL_PACKETS = (MATRIX_LED_COUNT * 3) / RGB_DATA_PER_PACKET; // 7 packets
-const WIN_KEY_LOCK_LED = 111;
-const WIN_KEY_LOCK_COLOR = [0xe3, 0x00, 0x0e];
 
 export class RedragonK673Protocol {
     constructor() {
@@ -227,7 +216,6 @@ export class RedragonK673Protocol {
         const rgbData = this.rgbBuffer;
         const hasOverride = overrideColor !== undefined && overrideColor !== null;
         const overrideRgb = hasOverride ? hexToRgb(overrideColor) : null;
-        const winLockActive = !hasOverride && typeof winKeyLock !== "undefined" && Boolean(winKeyLock);
         const isForced = !hasOverride && typeof LightingMode !== "undefined" && LightingMode === "Forced";
         const forcedRgb = isForced ? hexToRgb(typeof forcedColor !== "undefined" ? forcedColor : "#000000") : null;
 
@@ -237,8 +225,6 @@ export class RedragonK673Protocol {
 
             if (hasOverride) {
                 color = overrideRgb;
-            } else if (winLockActive && ledIdx === WIN_KEY_LOCK_LED) {
-                color = WIN_KEY_LOCK_COLOR;
             } else if (isForced) {
                 color = forcedRgb;
             } else {

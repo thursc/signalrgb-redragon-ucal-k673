@@ -29,6 +29,21 @@ Verified ABNT2-specific LED mappings:
 
 ## Installation
 
+### Option 1: Automatic Installation via SignalRGB Addons (Recommended)
+
+1. Open SignalRGB and go to **Settings → Addons**.
+2. Add the repository URL:
+   ```text
+   https://github.com/thursc/signalrgb-redragon-ucal-k673
+   ```
+   (branch: `main`).
+3. Enable the addon, then restart SignalRGB or open **Devices → Reload Plugins**.
+4. The keyboard appears under **Devices** as **Redragon Ucal K673**.
+
+> **Note:** Do not keep a duplicate manual copy of `Redragon_Ucal_K673_Controller.js` inside `WhirlwindFX\Plugins\` when using Addons — manual files override Addons.
+
+### Option 2: Manual Installation
+
 1. Download [`Redragon_Ucal_K673_Controller.js`](Redragon_Ucal_K673_Controller.js) from [Releases](https://github.com/thursc/signalrgb-redragon-ucal-k673/releases) or directly from this repository.
 2. Copy `Redragon_Ucal_K673_Controller.js` into SignalRGB's user plugins folder:
    ```text
@@ -49,7 +64,6 @@ The following device parameters are exposed in SignalRGB:
 | `Forced Color` | Color (`#rrggbb`) | `#ff0000` | Static color used when `Lighting Mode` is set to `Forced`. |
 | `Shutdown Mode` | `Restore Hardware Lighting`, `Shutdown Color` | `Restore Hardware Lighting` | Behavior when SignalRGB exits: restores onboard lighting or holds `Shutdown Color`. On system sleep/suspend, LEDs turn off (`#000000`) without re-enabling onboard lighting. |
 | `Shutdown Color` | Color (`#rrggbb`) | `#000000` | Static color held when SignalRGB exits in `Shutdown Color` mode. |
-| `Win Key Lock` | Boolean (`false` / `true`) | `false` | Highlights the Left Win key in red when toggled on (overridden during shutdown). |
 
 ## Technical Specifications
 
@@ -70,14 +84,14 @@ Lighting commands run exclusively over vendor HID Interface 2 (`MI_02`). Keyboar
 ## Troubleshooting & Conflicts
 
 - **Official Redragon software conflict:** This plugin declares `Redragon K673RGB-M PT.exe` via SignalRGB's `ConflictingProcesses()`, so SignalRGB warns if the official Redragon software is running. Close `Redragon K673RGB-M PT.exe` from the Windows system tray to avoid concurrent HID Interface 2 (`MI_02`) writes, flickering, or dropped frames.
-- **Keyboard not detected:** Verify that `Redragon_Ucal_K673_Controller.js` is placed directly inside your active `WhirlwindFX\Plugins\` folder (checking OneDrive redirection if applicable), restart SignalRGB, and check the SignalRGB device console logs for Interface 2 (`MI_02`) messages.
+- **Keyboard not detected:** Verify that the addon is enabled under **Settings → Addons** (or, for manual installations, that `Redragon_Ucal_K673_Controller.js` is placed directly inside your active `WhirlwindFX\Plugins\` folder, checking OneDrive redirection if applicable), restart SignalRGB, and check the SignalRGB device console logs for Interface 2 (`MI_02`) messages.
 
 ## Development & Testing
 
 Requires **Node.js 20.19+ / 22.7+**. Run the local test suite (mocked SignalRGB lifecycle, packet framing, shutdown modes, and ABNT2/ANSI layout checks):
 
 ```bash
-node tests/test_k673_plugin.js
+node tests/test_k673_plugin.cjs
 ```
 
 ## License & Disclaimer

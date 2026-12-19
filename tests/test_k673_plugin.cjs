@@ -114,7 +114,6 @@ global.LightingMode = "Canvas";
 global.forcedColor = "#ff0000";
 global.shutdownMode = "Restore Hardware Lighting";
 global.shutdownColor = "#000000";
-global.winKeyLock = false;
 
 async function runTests() {
     const pluginPath = path.resolve(__dirname, '../Redragon_Ucal_K673_Controller.js');
@@ -165,7 +164,7 @@ async function runTests() {
     // 2. ControllableParameters Tests
     console.log("-> Testing ControllableParameters schema...");
     const params = exportsObj.ControllableParameters();
-    assert.strictEqual(params.length, 6, "ControllableParameters must expose exactly 6 parameters");
+    assert.strictEqual(params.length, 5, "ControllableParameters must expose exactly 5 parameters");
     const expectedParams = [
         {
             property: "shutdownMode",
@@ -199,12 +198,6 @@ async function runTests() {
             type: "combobox",
             values: ["ABNT2 (Brazil - 82 keys)", "ANSI (US - 81 keys)"],
             default: "ABNT2 (Brazil - 82 keys)"
-        },
-        {
-            property: "winKeyLock",
-            group: "lighting",
-            type: "boolean",
-            default: false
         }
     ];
     assert.deepStrictEqual(
@@ -338,7 +331,6 @@ async function runTests() {
             return colorForPosition(x, y);
         };
         global.LightingMode = "Canvas";
-        global.winKeyLock = false;
 
         // ABNT2 Canvas full 378-byte verification
         global.forcedLayout = "ABNT2 (Brazil - 82 keys)";
@@ -356,6 +348,11 @@ async function runTests() {
             expectedAbntBytes,
             "All 378 ABNT2 RGB bytes must match mapped (x, y) colors and 0 for every unmapped LED slot"
         );
+        assert.deepStrictEqual(
+            getLedRgbFromPackets(global.device._written, 111),
+            colorForPosition(1, 5),
+            "ABNT2 Left Win (LED 111) must follow Canvas color normally"
+        );
 
         // ANSI Canvas full 378-byte verification
         global.forcedLayout = "ANSI (US - 81 keys)";
@@ -372,6 +369,11 @@ async function runTests() {
             actualAnsiBytes,
             expectedAnsiBytes,
             "All 378 ANSI RGB bytes must match mapped (x, y) colors and 0 for every unmapped LED slot"
+        );
+        assert.deepStrictEqual(
+            getLedRgbFromPackets(global.device._written, 111),
+            colorForPosition(1, 5),
+            "ANSI Left Win (LED 111) must follow Canvas color normally"
         );
     } finally {
         global.device.color = originalColorFn;
@@ -393,7 +395,6 @@ async function runTests() {
         { input: "", expected: [0, 0, 0] }
     ];
     global.LightingMode = "Forced";
-    global.winKeyLock = false;
     for (const tc of hexCases) {
         global.forcedColor = tc.input;
         resetDeviceSpies();
@@ -410,32 +411,18 @@ async function runTests() {
             tc.expected,
             `Forced hex "${tc.input}" must apply across all active LEDs`
         );
+        assert.deepStrictEqual(
+            getLedRgbFromPackets(global.device._written, 111),
+            tc.expected,
+            `Forced hex "${tc.input}" must apply to Left Win LED 111`
+        );
     }
     passedGroups++;
 
-    // 10. Win Key Lock Behavior (On/Off in Canvas & Forced, Overridden by Shutdown)
-    console.log("-> Testing winKeyLock on/off and shutdown override...");
-    global.LightingMode = "Canvas";
-    global.winKeyLock = true;
-    resetDeviceSpies();
-    exportsObj.Render();
-    assertValidRgbFrame(global.device._written);
-    assert.deepStrictEqual(getLedRgbFromPackets(global.device._written, 111), [0xe3, 0x00, 0x0e], "winKeyLock=true must highlight Left Win LED 111 in red");
-    assert.deepStrictEqual(getLedRgbFromPackets(global.device._written, 0), [255, 0, 100], "Other keys must keep canvas color when winKeyLock=true");
-
-    global.LightingMode = "Forced";
-    global.forcedColor = "#102030";
-    resetDeviceSpies();
-    exportsObj.Render();
-    assert.deepStrictEqual(getLedRgbFromPackets(global.device._written, 111), [0xe3, 0x00, 0x0e], "winKeyLock=true must still highlight LED 111 in Forced mode");
-    assert.deepStrictEqual(getLedRgbFromPackets(global.device._written, 0), [0x10, 0x20, 0x30], "Other keys must use forcedColor");
-    passedGroups++;
-
-    // 11. Layout Switch Clears Stale Exclusive LEDs
+    // 10. Layout Switch Clears Stale Exclusive LEDs
     console.log("-> Testing layout switching clears stale exclusive LEDs...");
     global.LightingMode = "Forced";
     global.forcedColor = "#aabbcc";
-    global.winKeyLock = false;
     global.forcedLayout = "ABNT2 (Brazil - 82 keys)";
     exportsObj.onforcedLayoutChanged();
     resetDeviceSpies();
@@ -468,9 +455,8 @@ async function runTests() {
     }
     passedGroups++;
 
-    // 12. Shutdown(true) — System Suspend Stays Dark Without 0x81
+    // 11. Shutdown(true) — System Suspend Stays Dark Without 0x81
     console.log("-> Testing Shutdown(true) system suspend behavior...");
-    global.winKeyLock = true;
     global.shutdownMode = "Restore Hardware Lighting";
     global.shutdownColor = "#ff8800";
     resetDeviceSpies();
@@ -482,12 +468,11 @@ async function runTests() {
         "Shutdown(true) must NOT send 0x81 hardware lighting restoration"
     );
     assert.deepStrictEqual(getLedRgbFromPackets(global.device._written, 0), [0, 0, 0], "Shutdown(true) must turn off active LEDs");
-    assert.deepStrictEqual(getLedRgbFromPackets(global.device._written, 111), [0, 0, 0], "Shutdown(true) must override winKeyLock and turn off LED 111");
+    assert.deepStrictEqual(getLedRgbFromPackets(global.device._written, 111), [0, 0, 0], "Shutdown(true) must turn off Left Win LED 111");
     passedGroups++;
 
-    // 13. Shutdown(false) — Restore Hardware Lighting
+    // 12. Shutdown(false) — Restore Hardware Lighting
     console.log("-> Testing Shutdown(false) in Restore Hardware Lighting mode...");
-    global.winKeyLock = true;
     global.shutdownMode = "Restore Hardware Lighting";
     global.shutdownColor = "#ff8800";
     resetDeviceSpies();
@@ -495,7 +480,7 @@ async function runTests() {
     assert.strictEqual(global.device._written.length, 8, "Restore Hardware Lighting shutdown must send 7 RGB packets + 1 state command");
     assertValidRgbFrame(global.device._written.slice(0, 7));
     assert.deepStrictEqual(getLedRgbFromPackets(global.device._written.slice(0, 7), 0), [0, 0, 0], "Restore mode must flush black to LEDs");
-    assert.deepStrictEqual(getLedRgbFromPackets(global.device._written.slice(0, 7), 111), [0, 0, 0], "Restore mode must override winKeyLock and flush black");
+    assert.deepStrictEqual(getLedRgbFromPackets(global.device._written.slice(0, 7), 111), [0, 0, 0], "Restore mode must flush black to Left Win LED 111");
     assert.deepStrictEqual(global.device._written[7].data.slice(0, 3), [0x01, 0x09, 0x81], "Restore mode must end with [0x01, 0x09, 0x81]");
 
     // Undefined shutdownMode fallback defaults to Restore Hardware Lighting
@@ -506,9 +491,8 @@ async function runTests() {
     assert.deepStrictEqual(global.device._written[7].data.slice(0, 3), [0x01, 0x09, 0x81], "Default shutdownMode must end with [0x01, 0x09, 0x81]");
     passedGroups++;
 
-    // 14. Shutdown(false) — Shutdown Color Mode (6-digit and 3-digit hex, no 0x81)
+    // 13. Shutdown(false) — Shutdown Color Mode (6-digit and 3-digit hex, no 0x81)
     console.log("-> Testing Shutdown(false) in Shutdown Color mode...");
-    global.winKeyLock = true;
     global.shutdownMode = "Shutdown Color";
     global.shutdownColor = "#12ab34";
     resetDeviceSpies();
@@ -520,7 +504,7 @@ async function runTests() {
         "Shutdown Color mode must NOT send 0x81"
     );
     assert.deepStrictEqual(getLedRgbFromPackets(global.device._written, 0), [0x12, 0xab, 0x34], "Shutdown Color must send exact 6-digit RGB");
-    assert.deepStrictEqual(getLedRgbFromPackets(global.device._written, 111), [0x12, 0xab, 0x34], "Shutdown Color must override winKeyLock");
+    assert.deepStrictEqual(getLedRgbFromPackets(global.device._written, 111), [0x12, 0xab, 0x34], "Shutdown Color must apply to Left Win LED 111");
     assert.deepStrictEqual(getLedRgbFromPackets(global.device._written, 1), [0, 0, 0], "Unmapped LEDs must stay dark in Shutdown Color mode");
 
     global.shutdownColor = "#3c9";
